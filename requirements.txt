@@ -1,0 +1,7 @@
+transformers
+datasets
+torch
+sentencepiece
+sacrebleu
+accelerate
+flask

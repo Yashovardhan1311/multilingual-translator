@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌍 Universal Translator</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    background:linear-gradient(135deg,#667eea,#764ba2);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+}
+
+.container{
+    width:100%;
+    max-width:1000px;
+    background:white;
+    border-radius:25px;
+    box-shadow:0 25px 60px rgba(0,0,0,0.15);
+    padding:35px;
+}
+
+.title{
+    text-align:center;
+    font-size:40px;
+    font-weight:700;
+    margin-bottom:30px;
+    background:linear-gradient(135deg,#4f46e5,#ec4899);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+.language-row{
+    display:flex;
+    gap:15px;
+    align-items:center;
+    margin-bottom:20px;
+}
+
+.language-group{
+    flex:1;
+}
+
+label{
+    display:block;
+    margin-bottom:8px;
+    font-weight:600;
+    color:#374151;
+}
+
+select{
+    width:100%;
+    padding:12px;
+    border:2px solid #dbeafe;
+    border-radius:12px;
+    font-size:15px;
+    background:white;
+    cursor:pointer;
+}
+
+.swap-btn{
+    margin-top:28px;
+    width:60px;
+    height:60px;
+    border:none;
+    border-radius:50%;
+    background:linear-gradient(135deg,#4f46e5,#7c3aed);
+    color:white;
+    font-size:24px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.swap-btn:hover{
+    transform:rotate(180deg);
+}
+
+.text-area-container{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+    margin-top:20px;
+}
+
+textarea{
+    width:100%;
+    height:280px;
+    resize:none;
+    border:2px solid #dbeafe;
+    border-radius:15px;
+    padding:15px;
+    font-size:16px;
+    outline:none;
+}
+
+.output-box{
+    height:280px;
+    border:2px solid #dbeafe;
+    border-radius:15px;
+    padding:15px;
+    font-size:16px;
+    overflow-y:auto;
+    background:#f8faff;
+    white-space:pre-wrap;
+}
+
+.translate-btn{
+    width:100%;
+    margin-top:25px;
+    padding:15px;
+    border:none;
+    border-radius:15px;
+    background:linear-gradient(135deg,#4f46e5,#7c3aed);
+    color:white;
+    font-size:18px;
+    font-weight:700;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.translate-btn:hover{
+    transform:translateY(-2px);
+}
+
+.status{
+    margin-top:15px;
+    text-align:center;
+    color:#6b7280;
+    font-weight:600;
+}
+
+@media(max-width:768px){
+
+    .language-row{
+        flex-direction:column;
+    }
+
+    .swap-btn{
+        margin-top:0;
+    }
+
+    .text-area-container{
+        grid-template-columns:1fr;
+    }
+
+    textarea,
+    .output-box{
+        height:220px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1 class="title">🌍 Universal Translator</h1>
+
+    <div class="language-row">
+
+        <div class="language-group">
+            <label>Source Language</label>
+            <select id="source_lang"></select>
+        </div>
+
+        <button class="swap-btn" onclick="swapLanguages()">
+            ⇄
+        </button>
+
+        <div class="language-group">
+            <label>Target Language</label>
+            <select id="target_lang"></select>
+        </div>
+
+    </div>
+
+    <div class="text-area-container">
+
+        <textarea
+            id="inputText"
+            placeholder="Enter text here..."
+        ></textarea>
+
+        <div
+            class="output-box"
+            id="outputText"
+        >
+Translation will appear here...
+        </div>
+
+    </div>
+
+    <button
+        class="translate-btn"
+        onclick="translateText()"
+    >
+        Translate
+    </button>
+
+    <div class="status" id="status"></div>
+
+</div>
+
+<script>
+
+const langData = {
+    "af":"Afrikaans","am":"Amharic","ar":"Arabic","ast":"Asturian","az":"Azerbaijani",
+    "ba":"Bashkir","be":"Belarusian","bg":"Bulgarian","bn":"Bengali","br":"Breton",
+    "bs":"Bosnian","ca":"Catalan","ceb":"Cebuano","cs":"Czech","cy":"Welsh",
+    "da":"Danish","de":"German","el":"Greek","en":"English","es":"Spanish",
+    "et":"Estonian","fa":"Persian","ff":"Fulah","fi":"Finnish","fr":"French",
+    "fy":"Western Frisian","ga":"Irish","gd":"Gaelic","gl":"Galician","gu":"Gujarati",
+    "ha":"Hausa","he":"Hebrew","hi":"Hindi","hr":"Croatian","ht":"Haitian",
+    "hu":"Hungarian","hy":"Armenian","id":"Indonesian","ig":"Igbo","ilo":"Iloko",
+    "is":"Icelandic","it":"Italian","ja":"Japanese","jv":"Javanese","ka":"Georgian",
+    "kk":"Kazakh","km":"Khmer","kn":"Kannada","ko":"Korean","lb":"Luxembourgish",
+    "lg":"Ganda","ln":"Lingala","lo":"Lao","lt":"Lithuanian","lv":"Latvian",
+    "mg":"Malagasy","mk":"Macedonian","ml":"Malayalam","mn":"Mongolian","mr":"Marathi",
+    "ms":"Malay","my":"Burmese","ne":"Nepali","nl":"Dutch","no":"Norwegian",
+    "ns":"Northern Sotho","oc":"Occitan","or":"Oriya","pa":"Punjabi","pl":"Polish",
+    "ps":"Pashto","pt":"Portuguese","ro":"Romanian","ru":"Russian","sd":"Sindhi",
+    "si":"Sinhala","sk":"Slovak","sl":"Slovenian","so":"Somali","sq":"Albanian",
+    "sr":"Serbian","ss":"Swati","su":"Sundanese","sv":"Swedish","sw":"Swahili",
+    "ta":"Tamil","th":"Thai","tl":"Tagalog","tn":"Tswana","tr":"Turkish",
+    "uk":"Ukrainian","ur":"Urdu","uz":"Uzbek","vi":"Vietnamese","wo":"Wolof",
+    "xh":"Xhosa","yi":"Yiddish","yo":"Yoruba","zh":"Chinese","zu":"Zulu"
+};
+
+const sourceSelect = document.getElementById("source_lang");
+const targetSelect = document.getElementById("target_lang");
+
+Object.entries(langData).forEach(([code,name]) => {
+
+    const sourceOption = document.createElement("option");
+    sourceOption.value = code;
+    sourceOption.textContent = name;
+
+    const targetOption = document.createElement("option");
+    targetOption.value = code;
+    targetOption.textContent = name;
+
+    if(code === "en") sourceOption.selected = true;
+    if(code === "hi") targetOption.selected = true;
+
+    sourceSelect.appendChild(sourceOption);
+    targetSelect.appendChild(targetOption);
+});
+
+function swapLanguages(){
+
+    const temp = sourceSelect.value;
+    sourceSelect.value = targetSelect.value;
+    targetSelect.value = temp;
+}
+
+async function translateText(){
+
+    const text = document.getElementById("inputText").value.trim();
+    const source_lang = sourceSelect.value;
+    const target_lang = targetSelect.value;
+
+    const output = document.getElementById("outputText");
+    const status = document.getElementById("status");
+
+    if(!text){
+        status.innerText = "Please enter text.";
+        return;
+    }
+
+    output.innerText = "";
+    status.innerText = "Translating...";
+
+    try{
+
+        const response = await fetch("/translate",{
+            method:"POST",
+            headers:{
+                "Content-Type":"application/json"
+            },
+            body:JSON.stringify({
+                text:text,
+                source_lang:source_lang,
+                target_lang:target_lang
+            })
+        });
+
+        const data = await response.json();
+
+        output.innerText =
+            data.translated_text ||
+            data.error ||
+            "Translation failed.";
+
+        status.innerText = "";
+
+    }catch(error){
+
+        status.innerText = "Server connection error.";
+    }
+}
+
+</script>
+
+</body>
+</html>
